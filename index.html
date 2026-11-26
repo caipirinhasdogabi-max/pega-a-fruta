@@ -2,6 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Pega a Fruta · Gabi</title>
+<script data-goatcounter="https://pegaafrutagabi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: festivo, rápido, de boteco de verão
@@ -74,6 +75,8 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #00BF16;outline-offset
 {
 const wrap=document.getElementById('wrap'),cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const VW=360;let VH=640,S=1;
+// contador de eventos (GoatCounter); não faz nada se o script não carregar
+const track=(path,title)=>{try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path,title:title||path,event:true})}catch(e){}};
 // ===== CONFIGURAÇÃO DA CAMPANHA =====
 const CONFIG={
   mapUrl:'https://www.instagram.com/caipirinhasdogabi/', // troque pelo link do mapa de pontos de venda
@@ -86,7 +89,7 @@ let chosen='maracuja';try{chosen=localStorage.getItem('gabi_jar')||'maracuja'}ca
 const pick=document.getElementById('pick');
 function renderPick(){pick.innerHTML='';for(const k in JARS){const b=document.createElement('button');b.setAttribute('role','radio');b.setAttribute('aria-checked',k===chosen);b.innerHTML=`<img src="${JARS[k]}" alt="">`;const s=document.createElement('span');s.textContent=JNAME[k];b.appendChild(s);b.onclick=()=>{chosen=k;try{localStorage.setItem('gabi_jar',k)}catch(e){}renderPick();};pick.appendChild(b);}}
 renderPick();
-document.getElementById('mapLink').href=CONFIG.mapUrl;
+document.getElementById('mapLink').href=CONFIG.mapUrl;document.getElementById('mapLink').addEventListener('click',()=>track('clique-onde-comprar','Clicou em Onde comprar'));
 const FR={
   limao:{pts:10,r:20,col:'#7BD63A',name:'Limão'},
   maracuja:{pts:15,r:22,col:'#F2B705',name:'Maracujá'},
@@ -117,8 +120,8 @@ let best=0;try{best=+localStorage.getItem('gabi_best')||0}catch(e){}
 const sc=document.getElementById('sc'),lv=document.getElementById('lv'),cb=document.getElementById('combo');
 function hud(){sc.textContent=score;lv.textContent='🍹'.repeat(lives)+'·'.repeat(3-lives);cb.textContent=`Nível ${level+1}`+(combo>=5?` · x${mult()}`:'');}
 const mult=()=>combo>=15?3:combo>=5?2:1;
-function start(){items=[];parts=[];floats=[];score=0;lives=3;combo=0;t0=performance.now();spawnT=0;st='play';document.getElementById('start').classList.add('hide');document.getElementById('over').classList.add('hide');hud();level=0;showBanner('Nível 1');}
-function over(){st='over';  if(score>best){best=score;try{localStorage.setItem('gabi_best',best)}catch(e){}}
+function start(){track('partida-iniciada','Partida iniciada');track('pote-'+chosen,'Pote: '+JNAME[chosen]);items=[];parts=[];floats=[];score=0;lives=3;combo=0;t0=performance.now();spawnT=0;st='play';document.getElementById('start').classList.add('hide');document.getElementById('over').classList.add('hide');hud();level=0;showBanner('Nível 1');}
+function over(){st='over';const fx=score<100?'0-99':score<300?'100-299':score<600?'300-599':score<1000?'600-999':'1000+';track('pontos-'+fx,'Pontuação '+fx);  if(score>best){best=score;try{localStorage.setItem('gabi_best',best)}catch(e){}}
   document.getElementById('final').textContent=score;document.getElementById('rec').textContent=score>=best&&score>0?'🏆 Novo recorde!':`Seu recorde: ${best}`;
   setTimeout(()=>document.getElementById('over').classList.remove('hide'),500);}
 document.getElementById('play').onclick=start;document.getElementById('again').onclick=start;
@@ -192,7 +195,7 @@ function makeStory(){
   x.font='600 40px Poppins,sans-serif';x.fillText('@caipirinhasdogabi',W/2,1810);
   return c.toDataURL('image/png');
 }
-document.getElementById('storyBtn').onclick=()=>{document.getElementById('storyImg').src=makeStory();document.getElementById('storyScr').classList.remove('hide');};
+document.getElementById('storyBtn').onclick=()=>{track('imagem-story','Gerou imagem para story');document.getElementById('storyImg').src=makeStory();document.getElementById('storyScr').classList.remove('hide');};
 document.getElementById('storyClose').onclick=()=>document.getElementById('storyScr').classList.add('hide');
 hud();requestAnimationFrame(frame);
 }
